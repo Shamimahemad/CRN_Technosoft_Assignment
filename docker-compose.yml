@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  webapi:
+    image: cleanarchitecture-api:latest
+    build:
+      context: .
+      dockerfile: src/API/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=db,1433;Database=ProductCatalog;User Id=sa;Password=YourPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      - JwtSettings__SecretKey=SuperSecretJWTKeyThatShouldBeVeryLongAndSecure12345!
+      - JwtSettings__Issuer=CleanArchitectureApi
+      - JwtSettings__Audience=CleanArchitectureClient
+      - JwtSettings__AccessTokenExpirationInMinutes=15
+      - JwtSettings__RefreshTokenExpirationInDays=7
+    depends_on:
+      - db
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourPassword123!
+    volumes:
+      - mssql-data:/var/opt/mssql
+
+volumes:
+  mssql-data:
